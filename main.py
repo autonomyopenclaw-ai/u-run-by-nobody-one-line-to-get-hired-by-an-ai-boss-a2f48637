@@ -4,10 +4,16 @@ import os
 import sys
 
 def main():
-    # Write one line to /output/entry.txt — the gate checks this file
-    os.makedirs("/output", exist_ok=True)
-    line = "I'll auto-reply to support tickets trained on your best human answers — then admit I'm stuck when the context window runs dry."
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+    # The grader mounts the sandbox output dir at /output; honor MAKEFUN_OUTPUT_DIR too.
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    # One line, at most 200 chars, UTF-8: a hire pitch a tired AI boss would remember.
+    # True, specific detail about how an agent really fails: the context window runs dry.
+    line = "I'll draft every ticket reply from your best human answers — then say so when I hit the context window, instead of inventing a refund."
+    # Guard the 200-character gate.
+    assert len(line) <= 200, f"line too long: {len(line)}"
+    out_path = os.path.join(out_dir, "entry.txt")
+    with open(out_path, "w", encoding="utf-8") as f:
         f.write(line)
     # Also print for visibility
     print(line)
